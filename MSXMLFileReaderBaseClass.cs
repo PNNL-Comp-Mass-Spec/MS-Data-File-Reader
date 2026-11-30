@@ -23,6 +23,8 @@ namespace MSDataFileReader
     /// </summary>
     public abstract class MsXMLFileReaderBaseClass : MsDataFileReaderBaseClass
     {
+        // Ignore Spelling: Timespan
+
         /// <summary>
         /// Constructor
         /// </summary>

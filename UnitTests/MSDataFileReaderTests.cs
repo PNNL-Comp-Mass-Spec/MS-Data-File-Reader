@@ -9,7 +9,7 @@ namespace MSDataFileReaderUnitTests
     [TestFixture]
     public class MSDataFileReaderTests
     {
-        // Ignore Spelling: centroided
+        // Ignore Spelling: cdta, centroided, mgf
 
         internal static FileInfo FindInputFile(string dataFileName)
         {

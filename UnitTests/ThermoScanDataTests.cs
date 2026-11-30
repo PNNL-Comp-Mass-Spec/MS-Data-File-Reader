@@ -11,7 +11,7 @@ namespace MSDataFileReaderUnitTests
     [TestFixture]
     public class ThermoScanDataTests
     {
-        // Ignore Spelling: cid, etd, hcd, xxx
+        // Ignore Spelling: cid, etd, hcd, Thermo, xxx
 
         [Test]
         [TestCase("Shew_246a_LCQa_15Oct04_Andro_0904-2_4-20.mzXML")]
