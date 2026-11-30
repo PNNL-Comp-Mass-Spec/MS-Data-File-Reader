@@ -87,7 +87,7 @@ namespace MSDataFileReaderUnitTests
 
             if (!expectedData.TryGetValue(Path.GetFileNameWithoutExtension(dataFile.Name), out var collisionEnergiesThisFile))
             {
-                Assert.Fail("Dataset {0} not found in dictionary expectedData", dataFile.Name);
+                Assert.Fail(string.Format("Dataset {0} not found in dictionary expectedData", dataFile.Name));
             }
 
             // Keys are scan number, values are the collision energy
@@ -106,7 +106,7 @@ namespace MSDataFileReaderUnitTests
             {
                 var validScan = reader.GetSpectrumByScanNumber(scanNumber, out var spectrumInfo);
 
-                Assert.IsTrue(validScan, "GetSpectrumByScanNumber returned false for scan {0}", scanNumber);
+                Assert.That(validScan, Is.True, $"GetSpectrumByScanNumber returned false for scan {scanNumber}");
 
                 if (spectrumInfo is not SpectrumInfoMzXML mzXmlSpectrum)
                 {
@@ -165,7 +165,7 @@ namespace MSDataFileReaderUnitTests
 
                     Console.WriteLine("{0,-5} {1,-5} {2:F2}", isValid, scanNumber, actualEnergy);
 
-                    Assert.IsTrue(isValid, "Unexpected collision energy {0:F2} for scan {1}", actualEnergy, scanNumber);
+                    Assert.That(isValid, Is.True, $"Unexpected collision energy {actualEnergy:F2} for scan {scanNumber}");
                 }
             }
         }
@@ -232,7 +232,7 @@ namespace MSDataFileReaderUnitTests
 
                     if (!validScan)
                     {
-                        Assert.Fail("Invalid scan number: {0}", scanNumber);
+                        Assert.Fail(string.Format("Invalid scan number: {0}", scanNumber));
                     }
 
                     var mzList = spectrumInfo.MzList;
@@ -246,7 +246,7 @@ namespace MSDataFileReaderUnitTests
                             unsortedMzValues++;
                     }
 
-                    Assert.AreEqual(0, unsortedMzValues, "Scan {0} has {1} m/z values not sorted properly", scanNumber, unsortedMzValues);
+                    Assert.That(unsortedMzValues, Is.Zero, $"Scan {scanNumber} has {unsortedMzValues} m/z values not sorted properly");
 
                     scansProcessed++;
                     if (scansProcessed % statsInterval != 0)
@@ -293,7 +293,7 @@ namespace MSDataFileReaderUnitTests
 
             Console.WriteLine("Scan count for {0}: {1}", dataFile.Name, scanCount);
             if (expectedResult >= 0)
-                Assert.AreEqual(expectedResult, scanCount, "Scan count mismatch");
+                Assert.That(scanCount, Is.EqualTo(expectedResult), "Scan count mismatch");
         }
 
         [Test]
@@ -320,7 +320,7 @@ namespace MSDataFileReaderUnitTests
 
                 if (!validScan)
                 {
-                    ConsoleMsgUtils.ShowWarning("Invalid scan number: {0}", scanNumber);
+                    ConsoleMsgUtils.ShowWarning(string.Format("Invalid scan number: {0}", scanNumber));
                     i++;
                     continue;
                 }
@@ -329,7 +329,7 @@ namespace MSDataFileReaderUnitTests
 
                 if (spectrumInfo is not SpectrumInfoMzXML mzXmlSpectrum)
                 {
-                    Assert.Fail("Input file is not a .mzXML file; cannot validate precursor scan numbers");
+                    Assert.Fail(string.Format("Input file is not a .mzXML file; cannot validate precursor scan numbers"));
                     return;
                 }
 
@@ -337,17 +337,16 @@ namespace MSDataFileReaderUnitTests
 
                 if (i < expectedParents.Length && expectedParents[i] != 0)
                 {
-                    Assert.AreEqual(
-                        expectedParents[i], mzXmlSpectrum.PrecursorScanNum,
-                        "Parent scan does not match expected value: {0}",
-                        expectedParents[i]);
+                    Assert.That(
+                        mzXmlSpectrum.PrecursorScanNum, Is.EqualTo(expectedParents[i]),
+                        $"Parent scan does not match expected value: {expectedParents[i]}");
                 }
 
                 i++;
             }
 
             var percentValid = validScanCount / (double)(endScan - startScan + 1) * 100;
-            Assert.Greater(percentValid, 90, "Over 10% of the spectra had invalid scan numbers");
+            Assert.That(percentValid, Is.GreaterThan(90), "Over 10% of the spectra had invalid scan numbers");
         }
 
         [Test]

@@ -11,6 +11,9 @@ namespace MSDataFileReaderUnitTests
     {
         // Ignore Spelling: cdta, centroided, mgf
 
+#pragma warning disable IDE0079 // Remove unnecessary suppression
+#pragma warning disable NUnit1028 // The non-test method is public
+
         internal static FileInfo FindInputFile(string dataFileName)
         {
             var localDirPath = Path.Combine("..", "..", "Docs");
@@ -38,6 +41,9 @@ namespace MSDataFileReaderUnitTests
 
             return null;
         }
+
+#pragma warning restore NUnit1028 // The non-test method is public
+#pragma warning restore IDE0079 // Remove unnecessary suppression
 
         [Test]
         [TestCase("Angiotensin_Excerpt_dta.txt", 93, 0, 93)]
@@ -134,7 +140,7 @@ namespace MSDataFileReaderUnitTests
             {
                 var validScan = reader.GetSpectrumByScanNumber(scanStart, out _);
 
-                Assert.IsFalse(validScan, "GetSpectrumByScanNumber returned true for scan {0}, but it should have returned false since ReadAndCacheEntireFile has not yet been called", scanStart);
+                Assert.That(validScan, Is.False, $"GetSpectrumByScanNumber returned true for scan {scanStart}, but it should have returned false since ReadAndCacheEntireFile has not yet been called");
 
                 Console.WriteLine(
                     "Since ReadAndCacheEntireFile() has not yet been called, GetSpectrumByScanNumber returned false for scan {0}, as expected",
@@ -188,6 +194,9 @@ namespace MSDataFileReaderUnitTests
             ValidateScanInfo(reader, expectedScanCount, scanStart, scanEnd, expectedMS1, expectedMS2, expectedScanInfo);
         }
 
+#pragma warning disable IDE0079 // Remove unnecessary suppression
+#pragma warning disable NUnit1028 // The non-test method is public
+
         internal static void ValidateScanInfo(
             MsDataFileAccessorBaseClass reader,
             int expectedScanCount,
@@ -195,7 +204,7 @@ namespace MSDataFileReaderUnitTests
             int expectedMS1, int expectedMS2,
             Dictionary<int, string> expectedScanInfo)
         {
-            Assert.AreEqual(expectedScanCount, reader.ScanCount);
+            Assert.That(reader.ScanCount, Is.EqualTo(expectedScanCount));
 
             Console.WriteLine("Scan info for {0}", Path.GetFileName(reader.InputFilePath));
 
@@ -208,7 +217,7 @@ namespace MSDataFileReaderUnitTests
             {
                 var validScan = reader.GetSpectrumByScanNumber(scanNumber, out var spectrumInfo);
 
-                Assert.IsTrue(validScan, "GetSpectrumByScanNumber returned false for scan {0}", scanNumber);
+                Assert.That(validScan, Is.True, $"GetSpectrumByScanNumber returned false for scan {scanNumber}");
 
                 ValidateScanInfo(expectedScanInfo, spectrumInfo);
 
@@ -227,9 +236,15 @@ namespace MSDataFileReaderUnitTests
             Console.WriteLine("scanCountMS1={0}", scanCountMS1);
             Console.WriteLine("scanCountMS2={0}", scanCountMS2);
 
-            Assert.AreEqual(expectedMS1, scanCountMS1, "MS1 scan count mismatch");
-            Assert.AreEqual(expectedMS2, scanCountMS2, "MS2 scan count mismatch");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(scanCountMS1, Is.EqualTo(expectedMS1), "MS1 scan count mismatch");
+                Assert.That(scanCountMS2, Is.EqualTo(expectedMS2), "MS2 scan count mismatch");
+            }
         }
+
+#pragma warning restore NUnit1028 // The non-test method is public
+#pragma warning restore IDE0079 // Remove unnecessary suppression
 
         private static void ValidateScanInfo(IReadOnlyDictionary<int, string> expectedScanInfo, SpectrumInfo spectrumInfo)
         {
@@ -306,7 +321,7 @@ namespace MSDataFileReaderUnitTests
 
             if (expectedScanInfo.TryGetValue(spectrumInfo.ScanNumber, out var expectedScanSummary) && !string.IsNullOrWhiteSpace(expectedScanSummary))
             {
-                Assert.AreEqual(string.Format("{0,3} {1}", spectrumInfo.ScanNumber, expectedScanSummary), scanSummary,
+                Assert.That(scanSummary, Is.EqualTo(string.Format("{0,3} {1}", spectrumInfo.ScanNumber, expectedScanSummary)),
                     "Scan summary mismatch, scan " + spectrumInfo.ScanNumber);
             }
         }
@@ -330,7 +345,7 @@ namespace MSDataFileReaderUnitTests
             {
                 var validScan = reader.GetSpectrumByIndex(spectrumIndex, out var spectrumInfo);
 
-                Assert.IsTrue(validScan, "GetSpectrumByScanNumber returned false for index {0}", spectrumIndex);
+                Assert.That(validScan, Is.True, $"GetSpectrumByScanNumber returned false for index {spectrumIndex}");
 
                 if (expectedScanInfo.TryGetValue(spectrumInfo.ScanNumber, out _))
                 {
@@ -354,12 +369,15 @@ namespace MSDataFileReaderUnitTests
             Console.WriteLine("scanCountMS1={0}", scanCountMS1);
             Console.WriteLine("scanCountMS2={0}", scanCountMS2);
 
-            Assert.AreEqual(expectedScanCount, reader.ScanCount, "reader.ScanCount mismatch");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(reader.ScanCount, Is.EqualTo(expectedScanCount), "reader.ScanCount mismatch");
 
-            Assert.AreEqual(expectedScanCount, scanCount, "Scan count read mismatch");
+                Assert.That(scanCount, Is.EqualTo(expectedScanCount), "Scan count read mismatch");
 
-            Assert.AreEqual(expectedMS1, scanCountMS1, "MS1 scan count mismatch");
-            Assert.AreEqual(expectedMS2, scanCountMS2, "MS2 scan count mismatch");
+                Assert.That(scanCountMS1, Is.EqualTo(expectedMS1), "MS1 scan count mismatch");
+                Assert.That(scanCountMS2, Is.EqualTo(expectedMS2), "MS2 scan count mismatch");
+            }
         }
 
         private void ValidateScanInfoUsingReader(
@@ -401,12 +419,15 @@ namespace MSDataFileReaderUnitTests
             Console.WriteLine("scanCountMS1={0}", scanCountMS1);
             Console.WriteLine("scanCountMS2={0}", scanCountMS2);
 
-            Assert.AreEqual(expectedScanCount, reader.ScanCount, "reader.ScanCount mismatch");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(reader.ScanCount, Is.EqualTo(expectedScanCount), "reader.ScanCount mismatch");
 
-            Assert.AreEqual(expectedScanCount, scanCount, "Scan count read mismatch");
+                Assert.That(scanCount, Is.EqualTo(expectedScanCount), "Scan count read mismatch");
 
-            Assert.AreEqual(expectedMS1, scanCountMS1, "MS1 scan count mismatch");
-            Assert.AreEqual(expectedMS2, scanCountMS2, "MS2 scan count mismatch");
+                Assert.That(scanCountMS1, Is.EqualTo(expectedMS1), "MS1 scan count mismatch");
+                Assert.That(scanCountMS2, Is.EqualTo(expectedMS2), "MS2 scan count mismatch");
+            }
         }
 
         /// <summary>
@@ -414,7 +435,7 @@ namespace MSDataFileReaderUnitTests
         /// </summary>
         /// <param name="dataFileName"></param>
         /// <returns>Dictionary where Keys are scan number and values are the expected scan info</returns>
-        internal static Dictionary<int, string> GetExpectedDtaOrMgfScanInfo(string dataFileName)
+        private static Dictionary<int, string> GetExpectedDtaOrMgfScanInfo(string dataFileName)
         {
             return dataFileName switch
             {
@@ -485,7 +506,7 @@ namespace MSDataFileReaderUnitTests
         /// </summary>
         /// <param name="mzDataFileName"></param>
         /// <returns>Dictionary where Keys are scan number and values are the expected scan info</returns>
-        internal static Dictionary<int, string> GetExpectedMzDataScanInfo(string mzDataFileName)
+        private static Dictionary<int, string> GetExpectedMzDataScanInfo(string mzDataFileName)
         {
             return mzDataFileName switch
             {
@@ -515,6 +536,9 @@ namespace MSDataFileReaderUnitTests
                 _ => throw new Exception("Filename not recognized in GetExpectedMzDataScanInfo: " + mzDataFileName)
             };
         }
+
+#pragma warning disable IDE0079 // Remove unnecessary suppression
+#pragma warning disable NUnit1028 // The non-test method is public
 
         /// <summary>
         /// Get the expected scan info for the given file
@@ -700,6 +724,9 @@ namespace MSDataFileReaderUnitTests
                 _ => throw new Exception("Filename not recognized in GetExpectedMzXmlScanInfo: " + mzXmlFileName)
             };
         }
+
+#pragma warning restore NUnit1028 // The non-test method is public
+#pragma warning restore IDE0079 // Remove unnecessary suppression
 
         private static void WriteScanInfoColumnNames(MsDataFileReaderBaseClass reader)
         {
